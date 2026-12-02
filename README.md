@@ -3,13 +3,15 @@
    * [Docker](#docker)
    * [依赖模块](#依赖模块)
 
-Python短视频去水印, 视频目前支持20个平台, 图集目前支持4个平台, 欢迎各位Star。
+Python短视频去水印, 视频目前支持25个平台, 图集目前支持5个平台, 欢迎各位Star。
 > 💡tips
 > 1. 出现解析失败可在 issue 中提问，请提供可用于复现的平台信息、分享链接.
 > 2. 使用时, 请尽量使用app分享链接, 电脑网页版未做充分测试.
 
 # 其他语言版本
 - [Golang版本](https://github.com/wujunwei928/parse-video)
+
+---
 
 # MCP 支持
 本项目现已支持 [MCP (Model Context Protocol)](https://modelcontextprotocol.io/)，提供StreamableHttp方式接入， 接入URL： http://localhost:8000/mcp
@@ -54,31 +56,42 @@ Python短视频去水印, 视频目前支持20个平台, 图集目前支持4个�
 | 好看视频     | ✔  |
 | 虎牙       | ✔  |
 | AcFun    | ✔  |
+| 央视网     | ✔  |
+| 搜狐视频    | ✔  |
 | 哔哩哔哩	| ✔  |
+| 腾讯视频    | ✔  |
+| Twitter/X	| ✔  |
 
 # 运行
 
 ## 本地运行
 
-### 创建并激活 python 虚拟环境
+### 使用 uv（推荐）
 ```shell
 # 进入项目根目录
 cd parse-video-py
 
-# 创建虚拟环境
-# 注意python 版本需要 >= 3.10
-python -m venv venv
+# 创建虚拟环境并安装全部依赖
+uv venv && uv pip install -e ".[all]"
 
-# macos & linux 激活虚拟环境
-source venv/bin/activate
-
-# windows 激活虚拟环境
-venv\Scripts\activate
+# 激活虚拟环境
+source .venv/bin/activate
 ```
 
-### 安装依赖库
+### CLI 命令行
 ```shell
-pip install -r requirements.txt
+# 安装
+uv pip install -e ".[all]"
+
+# 解析视频
+parse-video-py parse "https://v.douyin.com/xxx"
+parse-video-py parse "https://v.douyin.com/xxx" --format json
+
+# 启动 Web 服务
+parse-video-py serve --port 8000
+
+# 查看版本
+parse-video-py version
 ```
 
 ### 如需开启basic auth认证，请自行设置环境变量，不设置不开启，默认不开启
@@ -87,9 +100,18 @@ export PARSE_VIDEO_USERNAME=username
 export PARSE_VIDEO_PASSWORD=password
 ```
 
+### 如需设置代理，请设置环境变量（不设置则直连）
+```shell
+# 无认证代理
+export PARSE_VIDEO_PROXY=http://proxy.example.com:端口
+
+# 有认证代理
+export PARSE_VIDEO_PROXY=http://user:pass@proxy.example.com:端口
+```
+
 ### 运行app
 ```shell
-uvicorn main:app --reload
+uvicorn parse_video_py.web:app --reload
 ```
 
 ## Docker运行
@@ -107,6 +129,39 @@ docker run -d -p 8000:8000 wujunwei928/parse-video-py
 ```bash
 docker run -d -p 8000:8000 -e PARSE_VIDEO_USERNAME=username -e PARSE_VIDEO_PASSWORD=password wujunwei928/parse-video-py
 ```
+
+### 运行docker容器，设置代理
+```bash
+docker run -d -p 8000:8000 -e PARSE_VIDEO_PROXY=http://proxy.example.com:端口 wujunwei928/parse-video-py
+```
+
+## **🪄 赞助商**
+
+<table role="presentation">
+<tr>
+<td width="200" align="center">
+<a href="https://proxy-seller.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=partner_promo&amp;utm_term=github&amp;partner=8292E0545DE24754"><img src="resources/proxy-seller-logo.png" alt="Proxy-Seller Logo" width="200" height="200"></a>
+</td>
+<td align="left">
+<strong>Proxy-Seller 代理服务</strong><br><br>
+<a href="https://proxy-seller.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=partner_promo&amp;utm_term=github&amp;partner=8292E0545DE24754">Proxy-Seller</a> 是面向网页抓取、数据采集的专业代理服务商，提供住宅、移动、IPv4、IPv6、ISP五大产品线，覆盖全球 220+ 地区，全球用户已超 18.5 万。支持 HTTP(S) 与 SOCKS5 协议、静态/轮换 IP 灵活切换、高并发请求支持，以及提供 RESTful API 与多语言 SDK（Python、Node.js、PHP、Java、Go），并配备 24/7 技术支持。适合多平台解析工具使用，用户下单时使用优惠码 <strong>ParseVideo666</strong> 可享 15% 折扣(移动代理除外)。
+<br><br>
+<a href="https://proxy-seller.com/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=partner_promo&amp;utm_term=github&amp;partner=8292E0545DE24754"><strong>访问 Proxy-Seller →</strong></a>
+</td>
+</tr>
+</table>
+
+购买后，将以下占位符替换为 Proxy-Seller 提供的用户名、密码、代理地址和端口：
+
+```bash
+docker run -d -p 8000:8000 \
+  -e PARSE_VIDEO_PROXY='http://YOUR_LOGIN:YOUR_PASSWORD@YOUR_PROXY_IP:YOUR_PORT' \
+  wujunwei928/parse-video-py
+```
+
+用户名或密码包含 `@`、`:` 等特殊字符时，需先进行 URL 编码。
+
+---
 
 # 查看前端页面
 访问: http://127.0.0.1:8000/
@@ -148,7 +203,7 @@ curl 'http://127.0.0.1:8000/video/share/url/parse?url=视频分享链接' | jq
 import json
 import asyncio
 
-from parser import parse_video_share_url, parse_video_id, VideoSource
+from parse_video_py import parse_video_share_url, parse_video_id, VideoSource
 
 # 根据分享链接解析
 video_info = asyncio.run(parse_video_share_url("分享链接"))
